@@ -18,9 +18,9 @@
   "name": "Buck Tycoon",
   "emoji": "💵",
   "accent": "#ffd23f",
-  "version": "V.1.3",
-  "previous": "V.1.2",
-  "date": "2 November 2026",
+  "version": "V.1.3.0",
+  "previous": "V.1.2.0",
+  "date": "24 December 2026",
   "lead": "Your empire just got an update, boss!",
   "changes": [
     "NEW!!! This What's New pop-up: every update now tells you what changed",
@@ -28,7 +28,7 @@
   ],
   "earlier": [
     {
-      "version": "V.1.2",
+      "version": "V.1.2.0",
       "items": [
         "Version number shown in the corner of the screen"
       ]
@@ -46,7 +46,7 @@
     var KEY = "whatsNew." + C.id;
     var force = /[?&#]whatsnew\b/i.test(location.search + location.hash);
     var seen = false;
-    try { seen = localStorage.getItem(KEY) === C.version; } catch (e) { /* storage blocked: just show it */ }
+    try { var old = localStorage.getItem(KEY); seen = old === C.version || old + ".0" === C.version; /* V.1.4 and V.1.4.0 are the same */ } catch (e) { /* storage blocked: just show it */ }
     if (seen && !force) return;
   } catch (e) { return; }
 
@@ -72,8 +72,8 @@
     "padding:22px 22px 16px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}" +
     ".body{overflow:auto;min-height:0;flex:1 1 auto;margin-right:-8px;padding-right:8px;scrollbar-color:ACCENT88 transparent}" +
     ".foot-bar{flex:0 0 auto;padding-top:4px}" +
-    ".x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;" +
-    "background:rgba(255,255,255,.08);color:#fff;font:700 18px/36px system-ui,sans-serif}" +
+    ".x{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;" +
+    "background:#262e4a;color:#fff;font:700 18px/36px system-ui,sans-serif}" +
     ".x:hover,.x:focus-visible{background:rgba(255,255,255,.18);outline:2px solid ACCENT}" +
     ".new{display:inline-block;font:900 13px/1 system-ui,sans-serif;letter-spacing:2px;color:#111;" +
     "background:linear-gradient(90deg,#ffe066,ACCENT,#ffe066);background-size:200% 100%;" +
@@ -140,6 +140,16 @@
         // closed with a key: swallow that key's keyup too, then step aside for good
         if (e.type === "keyup") unguard();
       } else if (e.type === "keydown" && (e.key === "Escape" || e.key === "Esc")) { e.preventDefault(); close(true); }
+      else if (e.type === "keydown" && e.key === "Tab") {
+        // keep focus inside the pop-up: Tab / Shift+Tab cycle between ✕ and the big button
+        e.preventDefault();
+        var x = root.querySelector(".x"), go = root.querySelector(".go"), cur = root.activeElement;
+        try { (cur === go ? (e.shiftKey ? x : x) : (e.shiftKey ? go : go)).focus({ preventScroll: true }); } catch (er) { /* fine */ }
+      } else if (e.type === "keydown" && document.activeElement !== host && !(e.ctrlKey || e.metaKey || e.altKey)) {
+        // focus somehow left the pop-up: don't let the key type into the page behind it
+        e.preventDefault();
+        try { root.querySelector(".go").focus({ preventScroll: true }); } catch (er) { /* fine */ }
+      }
       e.stopImmediatePropagation();
       e.stopPropagation();
     }
